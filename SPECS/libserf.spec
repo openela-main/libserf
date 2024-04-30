@@ -1,6 +1,6 @@
 Name:           libserf
 Version:        1.3.9
-Release:        26%{?dist}
+Release:        27%{?dist}
 Summary:        High-Performance Asynchronous HTTP Client Library
 License:        ASL 2.0
 URL:            http://serf.apache.org/
@@ -15,6 +15,8 @@ Patch3:         %{name}-1.3.9-errgetfunc.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2004714
 # Patch BIO to work with openssl 3
 Patch4:		%{name}-1.3.9-bio-ctrl.patch
+# https://issues.redhat.com/browse/RHEL-6802
+Patch5:         %{name}-1.3.9-gssapi.patch
 
 %description
 The serf library is a C-based HTTP client library built upon the Apache 
@@ -35,12 +37,11 @@ developing applications that use %{name}.
 %autosetup -n serf-%{version} -p1
 
 %build
-%cmake -DCMAKE_INSTALL_LIBDIR=%{_libdir}
+%cmake -DCMAKE_INSTALL_LIBDIR=%{_libdir} -DGSSAPI=ON -DSKIP_STATIC=ON
 %cmake_build
 
 %install
 %cmake_install
-find %{buildroot}%{_libdir} -type f -name '*.*a' -delete -print
 
 mkdir -p  %{buildroot}%{_libdir}/pkgconfig
 mv %{buildroot}%{_datadir}/pkgconfig/serf.pc %{buildroot}%{_libdir}/pkgconfig/serf.pc
@@ -62,6 +63,10 @@ rm -rf %{buildroot}%{_datadir}
 %{_libdir}/pkgconfig/serf*.pc
 
 %changelog
+* Fri Dec 15 2023 Tomas Korbar <tkorbar@redhat.com> - 1.3.9-27
+- Fix linking of gssapi to support kerberos
+- Resolves: RHEL-6802
+
 * Fri Sep 17 2021 Tomas Korbar <tkorbar@redhat.com> - 1.3.9-26
 - Fix BIO control function implementation
 - Resolves: rhbz#2004714
